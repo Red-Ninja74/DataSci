@@ -1,0 +1,12 @@
+# Datos y modelos generados (se recrean con clima_mx.py y modelo_rf.py)
+*.csv
+*.pkl
+
+# Python
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+
+# Documentos internos del equipo
+PROPUESTA.md
+PRESENTATION_BRIEF.txt
