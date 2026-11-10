@@ -2,6 +2,7 @@ import os
 import joblib
 import pandas as pd
 import matplotlib.pyplot as plt
+from sklearn.tree import plot_tree
 
 UMBRAL = 0.37  # el mismo de modelo_rf.py
 AZUL = "#2a78d6"
@@ -25,7 +26,7 @@ falsas_50 = ((test.prob >= 0.5) & ~real).sum()
 falsas_37 = ((test.prob >= UMBRAL) & ~real).sum()
 
 # Slide 6: casos positivos antes y después
-antes = pd.read_csv("dataset_21.16_-86.85_1981-2025.csv")["huracan_72h"].sum()
+antes = 54  # huracan_72h del dataset anterior (solo Cancún, 200 km), que ya no existe
 despues = df.ciclon_72h.sum()
 fig, ax = plt.subplots(figsize=(9, 5.5))
 barras = ax.bar(["1 city, 200 km,\nhurricanes only", "6 cities, 300 km,\nstorms + hurricanes"],
@@ -35,6 +36,54 @@ ax.set_ylim(0, despues * 1.15)
 ax.set_yticks([])
 ax.set_title("Positive examples for training (cyclone in next 72 h)", fontweight="bold")
 fig.savefig("figuras/slide06_positivos.png", dpi=200, bbox_inches="tight")
+
+# Slide 7: un árbol del bosque (el modelo tiene 100), solo los primeros 2 niveles
+fig, ax = plt.subplots(figsize=(22, 10))
+plot_tree(modelo.estimators_[0], max_depth=2, feature_names=modelo.feature_names_in_,
+          class_names=["No cyclone", "Cyclone"], filled=True, rounded=True,
+          impurity=False, proportion=True, fontsize=12, ax=ax)
+ax.set_title("One of the 100 trees in our Random Forest (first 2 levels)", fontsize=18, fontweight="bold")
+fig.savefig("figuras/slide07_arbol.png", dpi=200, bbox_inches="tight")
+
+# Slide 7: variables más importantes, promedio de los 100 árboles
+importancia = pd.Series(modelo.feature_importances_, modelo.feature_names_in_).nlargest(10).sort_values()
+fig, ax = plt.subplots(figsize=(10, 6))
+barras = ax.barh(importancia.index, importancia.values * 100, color=AZUL, height=0.6)
+ax.bar_label(barras, fmt="{:.1f} %", padding=6)
+ax.set_xticks([])
+ax.spines["bottom"].set_visible(False)
+ax.set_title("Top 10 variables the model relies on", fontweight="bold")
+fig.savefig("figuras/slide07_importancia.png", dpi=200, bbox_inches="tight")
+
+# Slide 8: división por tiempo
+fig, ax = plt.subplots(figsize=(12, 2.5))
+ax.barh(0, 2015 - 1981, left=1981, color=GRIS, height=0.5)
+ax.barh(0, 2026 - 2015, left=2015, color=AZUL, height=0.5)
+ax.text(1998, 0, "TRAIN  1981-2014", ha="center", va="center", color="white", fontweight="bold")
+ax.text(2020.5, 0, "TEST  2015-2025", ha="center", va="center", color="white", fontweight="bold")
+ax.set_yticks([])
+ax.spines["left"].set_visible(False)
+ax.set_title("Split by time: the model is tested on years it never saw", fontweight="bold")
+fig.savefig("figuras/slide08_division.png", dpi=200, bbox_inches="tight")
+
+# Slide 8: accuracy engaña; un modelo que siempre dice "no" tiene más accuracy y 0 % de recall
+etiquetas = ['Always says\n"no cyclone"', f"Our model\n({UMBRAL})"]
+accuracy_siempre_no = 100 * (1 - real.mean())
+accuracy_modelo = 100 * ((test.prob >= UMBRAL) == real).mean()
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5.5))
+barras = ax1.bar(etiquetas, [accuracy_siempre_no, accuracy_modelo], color=[GRIS, AZUL], width=0.55)
+ax1.bar_label(barras, fmt="{:.1f} %", padding=6)
+ax1.set_ylim(0, 115)
+ax1.set_yticks([])
+ax1.set_title("Accuracy", fontweight="bold")
+barras = ax2.bar(etiquetas, [0, 100 * detectados_37 / real.sum()], color=[GRIS, AZUL], width=0.55)
+ax2.bar_label(barras, fmt="{:.0f} %", padding=6)
+ax2.set_ylim(0, 115)
+ax2.set_yticks([])
+ax2.set_title("Recall (cyclones caught)", fontweight="bold")
+fig.suptitle("Accuracy prefers a useless model. Recall does not.", fontsize=18)
+fig.tight_layout()
+fig.savefig("figuras/slide08_accuracy.png", dpi=200, bbox_inches="tight")
 
 # Slide 9: evolución del % de ciclones detectados (v2 = 24 % del modelo anterior, solo Cancún)
 recall_50 = 100 * detectados_50 / real.sum()
