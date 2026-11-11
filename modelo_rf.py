@@ -33,6 +33,8 @@ print(f"Accuracy general: {precision * 100:.2f}%\n")
 print("Reporte de clasificación:\n", classification_report(y_test, y_pred))
 print("Matriz de confusión:\n", confusion_matrix(y_test, y_pred))
 
+
+
 """
 milton = test[['fecha', 'ciudad', 'ciclon_72h']].copy()
 milton['probabilidad'] = prob.round(2)
