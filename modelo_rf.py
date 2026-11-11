@@ -35,6 +35,6 @@ print("Reporte de clasificación:\n", classification_report(y_test, y_pred))
 print("Matriz de confusión:\n", confusion_matrix(y_test, y_pred))
 
 
-joblib.dump(modelo, 'modelo_ciclon_72h_rf.pkl')
+#joblib.dump(modelo, 'modelo_ciclon_72h_rf.pkl')
 
-print("\n¡Modelo y lista de columnas guardados exitosamente!")
+# print("\n¡Modelo y lista de columnas guardados exitosamente!")
