@@ -4,14 +4,13 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.tree import plot_tree
 
-UMBRAL = 0.37  # el mismo de modelo_rf.py
+UMBRAL = 0.37 
 AZUL = "#2a78d6"
 GRIS = "#a3a29c"
 
 plt.rcParams.update({"font.size": 14, "axes.spines.top": False, "axes.spines.right": False})
 os.makedirs("figuras", exist_ok=True)
 
-# Probabilidades del modelo guardado en el periodo de prueba (2015-2025)
 df = pd.read_csv("dataset_mx_1981-2025.csv", parse_dates=["fecha"])
 modelo = joblib.load("modelo_ciclon_72h_rf.pkl")
 test = df[df.fecha.dt.year >= 2015].dropna(subset=["ciclon_72h"]).copy()
@@ -25,8 +24,7 @@ perdidos_37 = real.sum() - detectados_37
 falsas_50 = ((test.prob >= 0.5) & ~real).sum()
 falsas_37 = ((test.prob >= UMBRAL) & ~real).sum()
 
-# Slide 6: casos positivos antes y después
-antes = 54  # huracan_72h del dataset anterior (solo Cancún, 200 km), que ya no existe
+antes = 54  
 despues = df.ciclon_72h.sum()
 fig, ax = plt.subplots(figsize=(9, 5.5))
 barras = ax.bar(["1 city, 200 km,\nhurricanes only", "6 cities, 300 km,\nstorms + hurricanes"],
@@ -37,7 +35,6 @@ ax.set_yticks([])
 ax.set_title("Positive examples for training (cyclone in next 72 h)", fontweight="bold")
 fig.savefig("figuras/slide06_positivos.png", dpi=200, bbox_inches="tight")
 
-# Slide 7: un árbol del bosque (el modelo tiene 100), solo los primeros 2 niveles
 fig, ax = plt.subplots(figsize=(22, 10))
 plot_tree(modelo.estimators_[0], max_depth=2, feature_names=modelo.feature_names_in_,
           class_names=["No cyclone", "Cyclone"], filled=True, rounded=True,
@@ -45,7 +42,6 @@ plot_tree(modelo.estimators_[0], max_depth=2, feature_names=modelo.feature_names
 ax.set_title("One of the 100 trees in our Random Forest (first 2 levels)", fontsize=18, fontweight="bold")
 fig.savefig("figuras/slide07_arbol.png", dpi=200, bbox_inches="tight")
 
-# Slide 7: variables más importantes, promedio de los 100 árboles
 importancia = pd.Series(modelo.feature_importances_, modelo.feature_names_in_).nlargest(10).sort_values()
 fig, ax = plt.subplots(figsize=(10, 6))
 barras = ax.barh(importancia.index, importancia.values * 100, color=AZUL, height=0.6)
@@ -55,7 +51,6 @@ ax.spines["bottom"].set_visible(False)
 ax.set_title("Top 10 variables the model relies on", fontweight="bold")
 fig.savefig("figuras/slide07_importancia.png", dpi=200, bbox_inches="tight")
 
-# Slide 8: división por tiempo
 fig, ax = plt.subplots(figsize=(12, 2.5))
 ax.barh(0, 2015 - 1981, left=1981, color=GRIS, height=0.5)
 ax.barh(0, 2026 - 2015, left=2015, color=AZUL, height=0.5)
@@ -66,7 +61,6 @@ ax.spines["left"].set_visible(False)
 ax.set_title("Split by time: the model is tested on years it never saw", fontweight="bold")
 fig.savefig("figuras/slide08_division.png", dpi=200, bbox_inches="tight")
 
-# Slide 8: accuracy engaña; un modelo que siempre dice "no" tiene más accuracy y 0 % de recall
 etiquetas = ['Always says\n"no cyclone"', f"Our model\n({UMBRAL})"]
 accuracy_siempre_no = 100 * (1 - real.mean())
 accuracy_modelo = 100 * ((test.prob >= UMBRAL) == real).mean()
@@ -85,7 +79,6 @@ fig.suptitle("Accuracy prefers a useless model. Recall does not.", fontsize=18)
 fig.tight_layout()
 fig.savefig("figuras/slide08_accuracy.png", dpi=200, bbox_inches="tight")
 
-# Slide 9: evolución del % de ciclones detectados (v2 = 24 % del modelo anterior, solo Cancún)
 recall_50 = 100 * detectados_50 / real.sum()
 recall_37 = 100 * detectados_37 / real.sum()
 fig, ax = plt.subplots(figsize=(10, 5.5))
@@ -97,7 +90,6 @@ ax.set_yticks([])
 ax.set_title("Cyclone days caught (recall), test 2015-2025", fontweight="bold")
 fig.savefig("figuras/slide09_evolucion.png", dpi=200, bbox_inches="tight")
 
-# Slide 10: el trade-off del umbral, en dos paneles porque las escalas son distintas
 etiquetas = ["Threshold 0.5\n(default)", f"Threshold {UMBRAL}\n(ours)"]
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5.5))
 barras = ax1.bar(etiquetas, [perdidos_50, perdidos_37], color=[GRIS, AZUL], width=0.55)
@@ -114,7 +106,6 @@ fig.suptitle("We accept more false alarms to miss half as many cyclones", fontsi
 fig.tight_layout()
 fig.savefig("figuras/slide10_umbral.png", dpi=200, bbox_inches="tight")
 
-# Slide 11: huracán Milton en Cancún, con el semáforo de fondo
 milton = test[(test.ciudad == "Cancun") & test.fecha.between("2024-10-01", "2024-10-12")]
 con_ciclon = milton[milton.ciclon_72h == 1]
 fig, ax = plt.subplots(figsize=(11, 5.5))

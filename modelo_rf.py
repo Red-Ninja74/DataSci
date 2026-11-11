@@ -34,6 +34,13 @@ print(f"Accuracy general: {precision * 100:.2f}%\n")
 print("Reporte de clasificación:\n", classification_report(y_test, y_pred))
 print("Matriz de confusión:\n", confusion_matrix(y_test, y_pred))
 
+"""
+milton = test[['fecha', 'ciudad', 'ciclon_72h']].copy()
+milton['probabilidad'] = prob.round(2)
+milton['alerta'] = y_pred
+milton = milton[(milton.ciudad == 'Cancun') & milton.fecha.between('2024-10-01', '2024-10-12')]
+print("\nHuracán Milton en Cancún:\n", milton.to_string(index=False))
+"""
 
 #joblib.dump(modelo, 'modelo_ciclon_72h_rf.pkl')
 
