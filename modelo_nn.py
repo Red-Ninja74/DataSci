@@ -66,7 +66,7 @@ model.compile(
 )
 
 
-model.fit(X_train, y_train, epochs=100, class_weight={0: 1, 1: 50}, batch_size=32, validation_data=(X_val, y_val), #callbacks=[early_stopping]
+model.fit(X_train, y_train, epochs=100, class_weight={0: 1, 1: 50}, batch_size=32, validation_data=(X_val, y_val), callbacks=[early_stopping]
           )
 prob = model.predict(X_test).ravel()
 y_pred = (prob >= 0.42).astype(int)
