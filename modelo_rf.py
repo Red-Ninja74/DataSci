@@ -39,6 +39,17 @@ cm = confusion_matrix(y_test, y_pred)
 ConfusionMatrixDisplay(cm).plot()
 plt.show()
 
+importancia = pd.Series(modelo.feature_importances_, index=columnas_x).sort_values(ascending=False)
+
+print("\nImportancia de las variables (top 15):")
+print((importancia.head(15) * 100).round(2).astype(str) + " %")
+
+importancia.head(15).sort_values().plot(kind="barh", figsize=(8, 6))
+plt.title("Top 15 variables más importantes")
+plt.xlabel("Importancia")
+plt.tight_layout()
+plt.show()
+
 """
 milton = test[['fecha', 'ciudad', 'ciclon_72h']].copy()
 milton['probabilidad'] = prob.round(2)
