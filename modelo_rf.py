@@ -2,6 +2,8 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay    
+import matplotlib.pyplot as plt
 import joblib
 
 
@@ -33,7 +35,9 @@ print(f"Accuracy general: {precision * 100:.2f}%\n")
 print("Reporte de clasificación:\n", classification_report(y_test, y_pred))
 print("Matriz de confusión:\n", confusion_matrix(y_test, y_pred))
 
-
+cm = confusion_matrix(y_test, y_pred)
+ConfusionMatrixDisplay(cm).plot()
+plt.show()
 
 """
 milton = test[['fecha', 'ciudad', 'ciclon_72h']].copy()

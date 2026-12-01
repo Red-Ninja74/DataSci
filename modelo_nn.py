@@ -4,7 +4,9 @@ from keras.callbacks import EarlyStopping
 import pandas as pd
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, recall_score, precision_score
 from sklearn.preprocessing import StandardScaler
-import keras, joblib
+from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
+import joblib
+import matplotlib.pyplot as plt
 
 keras.utils.set_random_seed(43)
 
@@ -40,7 +42,16 @@ early_stopping = EarlyStopping(
     restore_best_weights=True,  
     verbose=1,
 )
-
+'''
+model = keras.Sequential([
+    layers.Dense(128, activation='relu', input_shape=(len(columnas_x),)),  
+    layers.Dense(64, activation='relu'),
+    layers.Dense(32, activation='relu'),
+    layers.Dense(16, activation='relu'),
+    layers.Dense(8, activation='relu'),
+    layers.Dense(1, activation='sigmoid')                     
+])
+'''
 model = keras.Sequential([
     layers.Dense(16, activation='relu', input_shape=(len(columnas_x),)),  
     layers.Dense(8, activation='relu'),
@@ -55,7 +66,8 @@ model.compile(
 )
 
 
-model.fit(X_train, y_train, epochs=100, class_weight={0: 1, 1: 50}, batch_size=32, validation_data=(X_val, y_val), callbacks=[early_stopping])
+model.fit(X_train, y_train, epochs=100, class_weight={0: 1, 1: 50}, batch_size=32, validation_data=(X_val, y_val), #callbacks=[early_stopping]
+          )
 prob = model.predict(X_test).ravel()
 y_pred = (prob >= 0.42).astype(int)
 precision = accuracy_score(y_test, y_pred)
@@ -64,9 +76,13 @@ print("Reporte de clasificación:\n", classification_report(y_test, y_pred))
 print("Matriz de confusión:\n", confusion_matrix(y_test, y_pred))
 prob_val = model.predict(X_val).ravel()
 
+# cm = confusion_matrix(y_test, y_pred)
+#ConfusionMatrixDisplay(cm).plot()
+#plt.show()
+
+"""
 model.save('modelo_ciclon_72h_nn.keras')
 joblib.dump(escala, 'escala_nn.pkl')
-"""
 for u in [0.1, 0.15, 0.2, 0.3, 0.37, 0.5]:
     pred_val = (prob_val >= u).astype(int)
     print(u, "recall:", round(recall_score(y_val, pred_val), 2), "precision:", round(precision_score(y_val, pred_val), 2))
